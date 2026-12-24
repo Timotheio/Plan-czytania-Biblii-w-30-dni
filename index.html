@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan intensywnego czytania Biblii w 30 dni</title>
+  <meta name="theme-color" content="#2d5a3c" />
+  <style>
+    :root {
+      --forest-dark: #2d5a3c;
+      --forest-mid: #3d7550;
+      --forest-light: #e6f0ea;
+      --forest-soft: #f2f7f4;
+      --forest-border: #b8d0c1;
+      --sun-yellow: #f4b400;
+      --text-main: #1f2e24;
+      --text-muted: #4a6353;
+      --card-bg: #ffffff;
+      --shadow: 0 4px 12px rgba(45, 90, 60, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--forest-soft);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding: 16px 12px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 16px 18px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border-bottom: 3px solid var(--forest-mid);
+      margin-bottom: 16px;
+    }
+
+    .title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sun-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 3.8vw, 1.9rem);
+      color: var(--forest-dark);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .progress-box {
+      margin-top: 16px;
+      background: var(--forest-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--forest-border);
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--forest-dark);
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #dce8e0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--forest-mid), var(--forest-dark));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--forest-border);
+      background: var(--card-bg);
+      color: var(--forest-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--forest-light);
+    }
+
+    button.active {
+      background: var(--forest-dark);
+      color: #ffffff;
+      border-color: var(--forest-dark);
+    }
+
+    button.reset-btn {
+      color: #7c3535;
+      border-color: #dec4c4;
+      background: #fff9f9;
+    }
+
+    button.reset-btn:hover {
+      background: #fceaea;
+    }
+
+    .days-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .days-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .day-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--forest-border);
+      overflow: hidden;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .day-card.completed {
+      border-color: var(--forest-mid);
+      background: #f8fbf9;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--forest-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+    }
+
+    .day-card.completed .day-header {
+      background: var(--forest-mid);
+    }
+
+    .day-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .check-all-btn {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .check-all-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .readings {
+      padding: 6px 0;
+    }
+
+    .reading-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #edf3ef;
+      transition: background 0.12s ease;
+      user-select: none;
+    }
+
+    .reading-item:last-child {
+      border-bottom: none;
+    }
+
+    .reading-item:hover {
+      background: var(--forest-soft);
+    }
+
+    .reading-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      margin-top: 2px;
+      border: 2px solid var(--forest-mid);
+      border-radius: 5px;
+      background: #ffffff;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .reading-item input[type="checkbox"]::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      transform: scale(0);
+      transition: transform 0.12s ease-in-out;
+      background-color: #ffffff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .reading-item input[type="checkbox"]:checked {
+      background: var(--forest-dark);
+      border-color: var(--forest-dark);
+    }
+
+    .reading-item input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+
+    .reading-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .cat-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--forest-mid);
+    }
+
+    .passage {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .reading-item.done .passage,
+    .reading-item.done .cat-name {
+      text-decoration: line-through;
+      color: #829689;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px dashed var(--forest-border);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-row">
+        <svg class="sun-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="14" fill="#f4b400" />
+          <g stroke="#f4b400" stroke-width="4.5" stroke-linecap="round">
+            <line x1="32" y1="6" x2="32" y2="12" />
+            <line x1="32" y1="52" x2="32" y2="58" />
+            <line x1="6" y1="32" x2="12" y2="32" />
+            <line x1="52" y1="32" x2="58" y2="32" />
+            <line x1="13.6" y1="13.6" x2="17.9" y2="17.9" />
+            <line x1="46.1" y1="46.1" x2="50.4" y2="50.4" />
+            <line x1="50.4" y1="13.6" x2="46.1" y2="17.9" />
+            <line x1="17.9" y1="46.1" x2="13.6" y2="50.4" />
+          </g>
+        </svg>
+        <h1>Plan intensywnego czytania Biblii w 30 dni</h1>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-stats">
+          <span id="progress-text">Postęp: 0 / 210 fragmentów (0%)</span>
+          <span id="days-text">Ukończone dni: 0 / 30</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Wszystkie (30)</button>
+        <button class="filter-btn" data-filter="todo">Do przeczytania</button>
+        <button class="filter-btn" data-filter="done">Ukończone</button>
+      </div>
+      <button class="reset-btn" id="reset-btn">Wyczyść postępy</button>
+    </div>
+
+    <main class="days-list" id="days-list"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bible_plan_30_days_v1";
+
+    const CATEGORIES = [
+      { key: "pentateuch", label: "Pięcioksiąg", range: "Rodzaju — Powt. Prawa" },
+      { key: "history", label: "Historia Izraela", range: "Jozuego — Estery" },
+      { key: "poetry", label: "Poezja", range: "Psalmy, Pieśń nad Pieśniami" },
+      { key: "wisdom", label: "Mądrości życiowe", range: "Hioba, Przysłów, Kaznodziei" },
+      { key: "prophecy", label: "Proroctwa", range: "Izajasza — Malachiasza" },
+      { key: "beginnings", label: "Początki chrystianizmu", range: "Mateusza — Dzieje Apostolskie" },
+      { key: "letters", label: "Listy", range: "Rzymian — Objawienie" }
+    ];
+
+    const PLAN = [
+      ["Rdz 1–6", "Joz 1–8", "Ps 1–5", "Hi 1–3", "Iz 1–8", "Mt 1–4", "Rz 1–5"],
+      ["Rdz 7–12", "Joz 9–16", "Ps 6–10", "Hi 4–6", "Iz 9–16", "Mt 5–8", "Rz 6–10"],
+      ["Rdz 13–18", "Joz 17–24", "Ps 11–15", "Hi 7–9", "Iz 17–24", "Mt 9–12", "Rz 11–16"],
+      ["Rdz 19–25", "Sdz 1–8", "Ps 16–20; Pnp 1", "Hi 10–12", "Iz 25–32", "Mt 13–16", "1 Kor 1–5"],
+      ["Rdz 26–32", "Sdz 9–16", "Ps 21–25", "Hi 13–15", "Iz 33–40", "Mt 17–20", "1 Kor 6–11"],
+      ["Rdz 33–38", "Sdz 17–21; Rt 1–4", "Ps 26–30", "Hi 16–18", "Iz 41–48", "Mt 21–24", "1 Kor 12–16"],
+      ["Rdz 39–44", "1 Sm 1–8", "Ps 31–35", "Hi 19–21", "Iz 49–57", "Mt 25–28", "2 Kor 1–5"],
+      ["Rdz 45–50", "1 Sm 9–16", "Ps 36–40; Pnp 2", "Hi 22–24", "Iz 58–66", "Mk 1–4", "2 Kor 6–13"],
+      ["Wj 1–7", "1 Sm 17–24", "Ps 41–45", "Hi 25–27", "Jr 1–8", "Mk 5–8", "Ga 1–6"],
+      ["Wj 8–14", "1 Sm 25–31", "Ps 46–50", "Hi 28–30", "Jr 9–17", "Mk 9–12", "Ef 1–6"],
+      ["Wj 15–21", "2 Sm 1–8", "Ps 51–55", "Hi 31–33", "Jr 18–26", "Mk 13–16", "Flp 1–4"],
+      ["Wj 22–28", "2 Sm 9–16", "Ps 56–60; Pnp 3", "Hi 34–36", "Jr 27–35", "Łk 1–4", "Kol 1–4"],
+      ["Wj 29–34", "2 Sm 17–24", "Ps 61–65", "Hi 37–39", "Jr 36–44", "Łk 5–8", "1 Tes 1–5"],
+      ["Wj 35–40", "1 Krl 1–7", "Ps 66–70", "Hi 40–42", "Jr 45–52", "Łk 9–12", "2 Tes 1–3"],
+      ["Kpł 1–6", "1 Krl 8–14", "Ps 71–75", "Prz 1–2", "Lm 1–5", "Łk 13–16", "1 Tm 1–6"],
+      ["Kpł 7–12", "1 Krl 15–22", "Ps 76–80; Pnp 4", "Prz 3–4", "Ez 1–8", "Łk 17–20", "2 Tm 1–4"],
+      ["Kpł 13–18", "2 Krl 1–8", "Ps 81–85", "Prz 5–6", "Ez 9–16", "Łk 21–24", "Tt 1–3; Flm 1"],
+      ["Kpł 19–27", "2 Krl 9–16", "Ps 86–90", "Prz 7–8", "Ez 17–24", "J 1–4", "Hbr 1–5"],
+      ["Lb 1–6", "2 Krl 17–25", "Ps 91–95", "Prz 9–11", "Ez 25–32", "J 5–8", "Hbr 6–9"],
+      ["Lb 7–12", "1 Krn 1–10", "Ps 96–100; Pnp 5", "Prz 12–14", "Ez 33–40", "J 9–12", "Hbr 10–13"],
+      ["Lb 13–18", "1 Krn 11–20", "Ps 101–105", "Prz 15–17", "Ez 41–48", "J 13–16", "Jk 1–5"],
+      ["Lb 19–24", "1 Krn 21–29", "Ps 106–110", "Prz 18–20", "Dn 1–6", "J 17–21", "1 P 1–5"],
+      ["Lb 25–30", "2 Krn 1–9", "Ps 111–115", "Prz 21–23", "Dn 7–12", "Dz 1–4", "2 P 1–3"],
+      ["Lb 31–36", "2 Krn 10–18", "Ps 116–120; Pnp 6", "Prz 24–26", "Oz 1–7", "Dz 5–8", "1 J 1–5"],
+      ["Pwt 1–6", "2 Krn 19–27", "Ps 121–125", "Prz 27–29", "Oz 8–14", "Dz 9–12", "2 J 1; 3 J 1; Jud 1"],
+      ["Pwt 7–12", "2 Krn 28–36", "Ps 126–130", "Prz 30–31", "Jl 1–3; Am 1–9", "Dz 13–16", "Obj 1–4"],
+      ["Pwt 13–18", "Ezd 1–10", "Ps 131–135; Pnp 7", "Kaz 1–3", "Ab 1; Jon 1–4; Mi 1–7", "Dz 17–20", "Obj 5–9"],
+      ["Pwt 19–24", "Ne 1–7", "Ps 136–140", "Kaz 4–6", "Na 1–3; Ha 1–3", "Dz 21–24", "Obj 10–14"],
+      ["Pwt 25–29", "Ne 8–13", "Ps 141–145", "Kaz 7–9", "So 1–3; Ag 1–2", "Dz 25–26", "Obj 15–18"],
+      ["Pwt 30–34", "Est 1–10", "Ps 146–150; Pnp 8", "Kaz 10–12", "Za 1–14; Ml 1–4", "Dz 27–28", "Obj 19–22"]
+    ];
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage errors (e.g. private browsing restrictions)
+      }
+    }
+
+    function itemId(dayIndex, catIndex) {
+      return `d${dayIndex + 1}_c${catIndex}`;
+    }
+
+    function isDayComplete(dayIndex) {
+      return CATEGORIES.every((_, catIndex) => Boolean(state[itemId(dayIndex, catIndex)]));
+    }
+
+    function updateProgress() {
+      const totalItems = PLAN.length * CATEGORIES.length;
+      let checkedItems = 0;
+      let completedDays = 0;
+
+      for (let d = 0; d < PLAN.length; d++) {
+        let dayChecked = 0;
+        for (let c = 0; c < CATEGORIES.length; c++) {
+          if (state[itemId(d, c)]) {
+            checkedItems++;
+            dayChecked++;
+          }
+        }
+        if (dayChecked === CATEGORIES.length) {
+          completedDays++;
+        }
+      }
+
+      const percent = Math.round((checkedItems / totalItems) * 100);
+      document.getElementById("progress-text").textContent =
+        `Postęp: ${checkedItems} / ${totalItems} fragmentów (${percent}%)`;
+      document.getElementById("days-text").textContent =
+        `Ukończone dni: ${completedDays} / ${PLAN.length}`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+    }
+
+    function render() {
+      const listEl = document.getElementById("days-list");
+      listEl.innerHTML = "";
+
+      let visibleCount = 0;
+
+      PLAN.forEach((readings, dayIndex) => {
+        const doneCount = CATEGORIES.filter((_, catIndex) => Boolean(state[itemId(dayIndex, catIndex)])).length;
+        const complete = doneCount === CATEGORIES.length;
+
+        if (currentFilter === "todo" && complete) return;
+        if (currentFilter === "done" && !complete) return;
+
+        visibleCount++;
+
+        const card = document.createElement("article");
+        card.className = `day-card${complete ? " completed" : ""}`;
+
+        const header = document.createElement("div");
+        header.className = "day-header";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "day-title";
+        titleWrap.innerHTML = `<span>Dzień ${dayIndex + 1}</span><span class="day-badge">${doneCount}/7</span>`;
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "check-all-btn";
+        toggleBtn.type = "button";
+        toggleBtn.textContent = complete ? "Odznacz dzień" : "Odhacz cały dzień";
+        toggleBtn.addEventListener("click", () => {
+          const target = !complete;
+          CATEGORIES.forEach((_, catIndex) => {
+            if (target) {
+              state[itemId(dayIndex, catIndex)] = true;
+            } else {
+              delete state[itemId(dayIndex, catIndex)];
+            }
+          });
+          saveState();
+          updateProgress();
+          render();
+        });
+
+        header.appendChild(titleWrap);
+        header.appendChild(toggleBtn);
+        card.appendChild(header);
+
+        const readingsWrap = document.createElement("div");
+        readingsWrap.className = "readings";
+
+        readings.forEach((passage, catIndex) => {
+          const id = itemId(dayIndex, catIndex);
+          const isChecked = Boolean(state[id]);
+
+          const label = document.createElement("label");
+          label.className = `reading-item${isChecked ? " done" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isChecked;
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              state[id] = true;
+            } else {
+              delete state[id];
+            }
+            saveState();
+            updateProgress();
+            render();
+          });
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "reading-text";
+          textWrap.innerHTML = `<span class="cat-name">${CATEGORIES[catIndex].label}</span><span class="passage">${passage}</span>`;
+
+          label.appendChild(checkbox);
+          label.appendChild(textWrap);
+          readingsWrap.appendChild(label);
+        });
+
+        card.appendChild(readingsWrap);
+        listEl.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent =
+          currentFilter === "done"
+            ? "Nie masz jeszcze żadnego w pełni ukończonego dnia."
+            : "Gratulacje! Wszystkie 30 dni zostało ukończonych!";
+        listEl.appendChild(empty);
+      }
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (Object.keys(state).length === 0) return;
+      if (confirm("Czy na pewno chcesz wyczyścić wszystkie odhaczone fragmenty?")) {
+        state = {};
+        saveState();
+        updateProgress();
+        render();
+      }
+    });
+
+    updateProgress();
+    render();
+  </script>
+</body>
+</html>
